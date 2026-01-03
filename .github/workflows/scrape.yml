@@ -1,0 +1,22 @@
+name: Daily Price Scraper
+
+on:
+  schedule:
+    # รันตอน 01:00 UTC (เท่ากับ 08:00 ประเทศไทย)
+    - cron: '0 1 * * *'
+  workflow_dispatch: # อนุญาตให้รันด้วยตนเองผ่าน GitHub UI
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      - run: pip install -r requirements.txt
+      - run: python scraper.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          LINE_NOTIFY_TOKEN: ${{ secrets.LINE_NOTIFY_TOKEN }}
